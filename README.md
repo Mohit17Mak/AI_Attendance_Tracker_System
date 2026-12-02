@@ -24,13 +24,34 @@ A complete, production-ready web application for managing student attendance and
 - ✅ Password hashing
 - ✅ SQLAlchemy ORM only
 
-## 🏗️ Tech Stack
+## 🏗️ System Architecture
+
+```mermaid
+flowchart LR
+    Browser["Browser (Jinja2 + CSS + theme.js)"] -->|HTTP + CSRF| Flask["Flask App Factory (app/__init__.py)"]
+    Flask --> Auth["Auth Blueprint (/auth)"]
+    Flask --> Students["Students Blueprint (/students)"]
+    Flask --> Attendance["Attendance Blueprint (/attendance)"]
+    Flask --> Performance["Performance Blueprint (/performance)"]
+    Students --> AIEngine["Hybrid AI Engine (app/services/ai_engine.py)"]
+    Attendance --> AIEngine
+    Performance --> AIEngine
+    AIEngine -->|Optional GEMINI_API_KEY| Gemini["Google Gemini Interactions API"]
+    AIEngine -->|Zero-downtime fallback| Rules["Deterministic Rules & Recovery Math"]
+    Auth --> DB[("MySQL / SQLite via SQLAlchemy ORM")]
+    Students --> DB
+    Attendance --> DB
+    Performance --> DB
+```
+
+## 🛠️ Tech Stack
 
 - **Backend**: Python Flask 3.0
-- **Database**: MySQL 8.0+
+- **Database**: MySQL 8.0+ (or SQLite via `DATABASE_URL` for local dev/testing)
 - **ORM**: Flask-SQLAlchemy
 - **Forms**: Flask-WTF (CSRF enabled)
 - **Auth**: Flask-Login
+- **AI Coaching**: Google Gemini (`google-genai`) with deterministic rule-based fallback
 - **Frontend**: Jinja2 + HTML + CSS + JavaScript
 
 ## 📁 Project Structure
@@ -60,6 +81,9 @@ AI_Attendance_Tracker/
 │   └── static/
 │       ├── styles.css
 │       └── theme.js
+├── tests/
+│   ├── test_ai_engine.py
+│   └── test_routes_and_models.py
 ├── sample_data.py
 ├── db_setup.sql
 ├── requirements.txt
@@ -70,10 +94,10 @@ AI_Attendance_Tracker/
 
 ## 🚀 Setup Instructions
 
-### Step 1: Extract the ZIP File
+### Step 1: Clone the Repository
 ```bash
-unzip AI_Attendance_Tracker.zip
-cd AI_Attendance_Tracker
+git clone https://github.com/Mohit17Mak/AI_Attendance_Tracker_System.git
+cd AI_Attendance_Tracker_System
 ```
 
 ### Step 2: Create Virtual Environment
@@ -143,6 +167,14 @@ Password: admin123
 ```
 
 ⚠️ **Important**: Change the password in production!
+
+## 🧪 Automated Tests
+
+Run the unit and integration test suite (uses an isolated in-memory SQLite database and mocked Gemini calls):
+
+```bash
+pytest -v
+```
 
 ## 📝 Complete Testing Guide
 

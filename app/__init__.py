@@ -30,7 +30,7 @@ def create_app(config_class=Config):
     # User loader for Flask-Login
     @login_manager.user_loader
     def load_user(user_id):
-        return models.User.query.get(int(user_id))
+        return db.session.get(models.User, int(user_id))
     
     # Register blueprints
     from app.routes import students, attendance, performance, auth
@@ -52,10 +52,14 @@ def create_app(config_class=Config):
         db.session.rollback()
         return render_template('500.html'), 500
     
-    # Home route
+    # Home & health routes
     @app.route('/')
     def index():
         from flask import redirect, url_for
         return redirect(url_for('students.dashboard'))
+
+    @app.route('/health')
+    def health():
+        return {'status': 'healthy', 'service': 'AI Attendance Tracker'}, 200
     
     return app
